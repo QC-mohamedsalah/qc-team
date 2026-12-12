@@ -1,69 +1,324 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
+
+export default function Dashboard() {
+  const [data, setData] = useState({
+    totalTasks: 0,
+    doneTasks: 0,
+    openTasks: 0,
+    capa: 0,
+  });
+
+  useEffect(() => {
+    fetch("/api/dashboard")
+      .then((res) => res.json())
+      .then((result) => setData(result))
+      .catch((err) => console.error(err));
+  }, []);
+
+  const tasksData = [
+    {
+      name: "Done",
+      value: data.doneTasks,
+    },
+    {
+      name: "Open",
+      value: data.openTasks,
+    },
+  ];
+
+  const pieData = [
+    {
+      name: "Done",
+      value: data.doneTasks,
+    },
+    {
+      name: "Open",
+      value: data.openTasks,
+    },
+  ];
+
+  const COLORS = ["#22c55e", "#f97316"];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-slate-100">
+      <div className="max-w-7xl mx-auto p-6">
+
+        {/* Header */}
+        <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
+          <div className="flex flex-col lg:flex-row justify-between items-center gap-4">
+
+            <div className="flex items-center gap-4">
+
+              <Image
+                src="/images/logo.png"
+                alt="Company Logo"
+                width={70}
+                height={70}
+              />
+
+              <div>
+                <h1 className="text-4xl font-bold text-slate-800">
+                  QC TEAM DASHBOARD
+                </h1>
+
+                <p className="text-slate-500 mt-1">
+                  Quality Control Department
+                </p>
+              </div>
+
+            </div>
+
+            <div className="bg-green-100 text-green-700 px-4 py-2 rounded-xl font-semibold">
+              Connected
+            </div>
+
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        {/* Filters */}
+        <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
+
+          <h2 className="text-xl font-bold mb-4">
+            Filters
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+            <input
+              type="date"
+              className="border rounded-xl p-3"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+            <input
+              type="date"
+              className="border rounded-xl p-3"
+            />
+
+            <select className="border rounded-xl p-3">
+              <option>All Departments</option>
+              <option>Receiving</option>
+              <option>Inventory</option>
+              <option>Shipping</option>
+              <option>Warehouse</option>
+            </select>
+
+            <select className="border rounded-xl p-3">
+              <option>All Status</option>
+              <option>Open</option>
+              <option>In Progress</option>
+              <option>Done</option>
+            </select>
+
+          </div>
+
         </div>
-      </main>
-    </div>
+
+        {/* KPI Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
+
+          <div className="bg-white rounded-2xl p-6 shadow-sm">
+            <p className="text-gray-500">
+              Total Tasks
+            </p>
+
+            <h2 className="text-5xl font-bold text-blue-600 mt-3">
+              {data.totalTasks}
+            </h2>
+          </div>
+
+          <div className="bg-white rounded-2xl p-6 shadow-sm">
+            <p className="text-gray-500">
+              Done Tasks
+            </p>
+
+            <h2 className="text-5xl font-bold text-green-600 mt-3">
+              {data.doneTasks}
+            </h2>
+          </div>
+
+          <div className="bg-white rounded-2xl p-6 shadow-sm">
+            <p className="text-gray-500">
+              Open Tasks
+            </p>
+
+            <h2 className="text-5xl font-bold text-orange-500 mt-3">
+              {data.openTasks}
+            </h2>
+          </div>
+
+          <div className="bg-white rounded-2xl p-6 shadow-sm">
+            <p className="text-gray-500">
+              Open CAPA
+            </p>
+
+            <h2 className="text-5xl font-bold text-red-500 mt-3">
+              {data.capa}
+            </h2>
+          </div>
+
+        </div>
+
+        {/* Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <div className="bg-white rounded-2xl p-6 shadow-sm">
+
+            <h3 className="text-xl font-bold mb-4">
+              Tasks Status
+            </h3>
+
+            <div className="h-[300px]">
+
+              <ResponsiveContainer width="100%" height="100%">
+
+                <BarChart data={tasksData}>
+
+                  <XAxis dataKey="name" />
+
+                  <YAxis />
+
+                  <Tooltip />
+
+                  <Bar
+                    dataKey="value"
+                    fill="#2563eb"
+                    radius={[8, 8, 0, 0]}
+                  />
+
+                </BarChart>
+
+              </ResponsiveContainer>
+
+            </div>
+
+          </div>
+
+          <div className="bg-white rounded-2xl p-6 shadow-sm">
+
+            <h3 className="text-xl font-bold mb-4">
+              Completion Ratio
+            </h3>
+
+            <div className="h-[300px]">
+
+              <ResponsiveContainer width="100%" height="100%">
+
+                <PieChart>
+
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={100}
+                    dataKey="value"
+                    label
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell
+                        key={index}
+                        fill={COLORS[index % COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+
+                  <Tooltip />
+
+                </PieChart>
+
+              </ResponsiveContainer>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* Recent Tasks */}
+        <div className="bg-white rounded-2xl p-6 shadow-sm mt-6">
+
+          <div className="flex justify-between items-center mb-4">
+
+            <h3 className="text-xl font-bold">
+              Recent Tasks
+            </h3>
+
+            <button className="bg-blue-600 text-white px-4 py-2 rounded-xl">
+              Export
+            </button>
+
+          </div>
+
+          <div className="overflow-x-auto">
+
+            <table className="w-full">
+
+              <thead>
+                <tr className="border-b">
+
+                  <th className="text-left p-3">
+                    Task
+                  </th>
+
+                  <th className="text-left p-3">
+                    Department
+                  </th>
+
+                  <th className="text-left p-3">
+                    Status
+                  </th>
+
+                  <th className="text-left p-3">
+                    Date
+                  </th>
+
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <tr>
+
+                  <td className="p-3">
+                    Waiting Excel Integration
+                  </td>
+
+                  <td className="p-3">
+                    QC
+                  </td>
+
+                  <td className="p-3 text-orange-500">
+                    Pending
+                  </td>
+
+                  <td className="p-3">
+                    --
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+    </main>
   );
 }
